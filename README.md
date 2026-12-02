@@ -46,6 +46,10 @@ Set these in **Vercel → Project → Settings → Environment Variables**. Use 
 
 **Not environment variables (in code, public by design):** the Supabase project URL and the Supabase **anon/publishable** key (`supabase-client.js`, `api/_lib/plan.js`) and the Paystack **public** key (`app-config.js`, `pk_test_…` today). Never put a `service_role`/`sk_` key in those files.
 
+### Shared rate limiting setup
+
+Upstash for Redis is connected to the Vercel team on the Free plan and linked to the StudyMate project. Vercel provides the shared store settings as `KV_REST_API_URL` and `KV_REST_API_TOKEN` for Preview and Production; the app's rate limiter reads these server-side. Never copy these secret values into source control or chat. Existing deployments need a new build to pick up newly added environment settings. The Production deployment has not been redeployed as part of this testing work.
+
 ## Database migrations
 
 Run in the Supabase SQL editor. `supabase-schema.sql` (weakness_profiles) comes first, then 02 → 12 in numeric order (both `05` files are independent; run either order). Every file is idempotent, but **do not re-run files blindly** — find out what is applied first.
