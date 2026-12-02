@@ -107,6 +107,17 @@ describe('curriculum-security', () => {
 });
 
 describe('answer-experience', () => {
+  it('supports school essays and adapts responses to the student request', () => {
+    const safety = read('api/_lib/safety.js');
+    const app = read('index.html');
+    assert.match(safety, /school-related writing as learning help/);
+    assert.match(safety, /A request to write an essay for a school subject is in scope/);
+    assert.match(app, /adaptiveTaskInstruction/);
+    assert.match(app, /Do not refuse simply because the student asks for an essay/);
+    assert.match(app, /responseType === 'essay'/);
+    assert.match(app, /isWritingAnswer \? 'Your Essay' : 'The Answer'/);
+  });
+
   it('keeps follow-ups in the askAI auth, provider and quota path while requesting plain text', () => {
     const api = read('api/ask.js');
     assert.match(api, /const isFollowup = feature === 'askAI' && body\.responseMode === 'followup'/);
