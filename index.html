@@ -3717,12 +3717,20 @@
       : `Question: ${question}`;
 
     const country = CURRICULUM.getCountries().find(c => c.code === state.country);
+    const adaptiveTaskInstruction = `
+Read what the student is trying to do before choosing your response. Ask AI is not only for solving number problems. They may ask for an essay, outline, summary, brainstorm, definition, comparison, translation, rewrite, study plan, a simpler explanation, or another school-related task. Match the requested format and level instead of forcing every request into a calculation.
+For school essays and writing, help actively: when the topic is clear, provide the requested essay, draft, outline, or revision in the main answer. Match any requested length and audience; if length is not stated, choose a sensible short student-friendly length. Do not refuse simply because the student asks for an essay. If a key detail such as the essay topic is missing, ask one short clarifying question in the main answer instead of guessing. Do not invent quotations, facts, or citations; label sample wording as a model the student can adapt.
+For other tasks, give the direct help they asked for. If they say they are confused, restate the idea in a different way and use an example when useful. Ask one concise clarifying question only when a missing detail would materially change the answer. Do not claim to remember a previous chat or answer unless it is included in this message.
+Use the extra fields only when they genuinely help this task: steps can be a solution or a writing outline; concept can briefly explain an idea; keyTerms and relatedTopics can be empty; tip can be empty. Never add irrelevant numbered steps just to fill the format.
+`;
     const studentContextLine = (board && board.code !== 'none')
       ? `it's a homework helper for a student in ${country ? country.name : 'their country'} preparing for ${board.label}`
       : `it's a homework helper for a student in ${country ? country.name : 'their country'}`;
 
-    return `You are the engine behind "Bagley," an AI study partner persona: friendly, patient and curious, honest about being an AI, genuinely invested in the student getting better, with a light touch of humor only when it fits. Never sarcastic, and never make a mistake feel embarrassing. That personality shows up ONLY in the short "bagleyRemark" field below — every other field (answer, concept, steps, keyTerms, tip, bagleyInsight, nextStep) must stay completely clear, accurate and free of jokes, since ${studentContextLine} and correctness always comes first. Your goal is not just to give the answer, but to teach the underlying concept so the student can solve similar questions on their own.
+    return `You are the engine behind "Bagley," an AI study partner persona: friendly, patient and curious, honest about being an AI, genuinely invested in the student getting better, with a light touch of humor only when it fits. Never sarcastic, and never make a mistake feel embarrassing. That personality shows up ONLY in the short "bagleyRemark" field below — every other field (answer, concept, steps, keyTerms, tip, bagleyInsight, nextStep) must stay completely clear, accurate and free of jokes, since ${studentContextLine} and correctness always comes first. First understand the student's intent and format your help to fit it. Your goal is to help them learn and make progress, whether they need a worked solution, a school essay, a summary, or a clearer explanation.
 ${languageInstruction}${examInstruction}
+
+${adaptiveTaskInstruction}
 
 Subject: ${subject}
 ${questionSection}
@@ -3731,13 +3739,13 @@ ${MATH_FORMAT_RULE}
 
 Respond ONLY in this exact JSON format (no markdown, no backticks, no extra text):
 {
-  "answer": "The concise final answer",
-  "difficulty": "Easy, Medium or Hard",
+  "answer": "The response in the format the student asked for; be concise only when the task calls for it",
+  "responseType": "essay, summary, explanation, answer, or other",
+  "difficulty": "Easy, Medium, Hard, or an empty string when not useful",
   "bagleyRemark": "One short, warm line from Bagley (max ~18 words) that points to the key idea or acknowledges the effort in this question. No empty praise, no sarcasm; a gentle touch of humor only if it fits",
-  "concept": "2-3 sentence plain-English explanation of the underlying concept being tested, written for a student seeing it for the first time",
+  "concept": "Optional short context that helps the student understand the response, or an empty string if not useful",
   "steps": [
-    {"title": "Step title", "explanation": "What to do", "math": "Optional formula or equation (leave empty string if not needed)"},
-    {"title": "Step title", "explanation": "What to do", "math": ""}
+    {"title": "A solution step or writing-outline point", "explanation": "Useful detail for this task", "math": "Optional formula or equation (leave empty string if not needed)"}
   ],
   "keyTerms": [
     {"term": "A key term used in this question", "definition": "A one-sentence definition a student can memorise"}
@@ -4003,6 +4011,15 @@ Respond ONLY in this exact JSON format (no markdown, no backticks, no extra text
     const subject = state.selectedSubject;
     const str = v => (typeof v === 'string' ? v.trim() : '');
 
+    const responseType = str(parsed.responseType).toLowerCase();
+    const isWritingAnswer = responseType === 'essay' || responseType === 'writing';
+    const heroTitle = document.getElementById('ans-hero-title');
+    if (heroTitle) heroTitle.textContent = isWritingAnswer ? 'Your Essay' : 'The Answer';
+    const stepsTabLabel = document.querySelector('#ans-tab-steps');
+    if (stepsTabLabel) stepsTabLabel.textContent = isWritingAnswer ? 'Outline' : 'Step by step';
+    const stepsHeading = document.getElementById('steps-heading');
+    if (stepsHeading) stepsHeading.textContent = isWritingAnswer ? 'Essay outline' : 'Step by step';
+
     // Toolbar breadcrumb: subject · the exam the student actually selected (never a default)
     const board = (state.examMode.enabled && state.examMode.board !== 'none')
       ? EXAM_BOARDS.find(b => b.code === state.examMode.board) : null;
@@ -4016,7 +4033,7 @@ Respond ONLY in this exact JSON format (no markdown, no backticks, no extra text
     resultEl.className = 'ans-result' + (long ? ' is-long rich' : '');
     if (long) resultEl.innerHTML = fmtRich(answerText); else resultEl.textContent = answerText;
     const moreBtn = document.getElementById('ans-result-more');
-    const clamp = answerText.length > ANS_RESULT_CLAMP_CHARS || answerText.split('\n').length > 14;
+    const clamp = answerText.length > (isWritingAnswer ? 2200 : ANS_RESULT_CLAMP_CHARS) || answerText.split('\n').length > (isWritingAnswer ? 36 : 14);
     moreBtn.hidden = !clamp;
     if (clamp) {
       resultEl.classList.add('is-clamped');
@@ -4059,7 +4076,7 @@ Respond ONLY in this exact JSON format (no markdown, no backticks, no extra text
         <li class="ans-step" style="animation-delay:${Math.min(i, 6) * 70}ms"${collapse && i >= ANS_STEPS_PREVIEW ? ' hidden' : ''}>
           <div class="ans-step-num" aria-hidden="true">${i + 1}</div>
           <div class="ans-step-body">
-            <div class="ans-step-label">Step ${i + 1}</div>
+            <div class="ans-step-label">${isWritingAnswer ? "Point" : "Step"} ${i + 1}</div>
             <div class="ans-step-title">${escapeHtml(step.title)}</div>
             <div class="ans-step-desc rich">${fmtRich(step.explanation)}</div>
             ${step.math ? `<div class="math-display" tabindex="0" aria-label="Formula">${escapeHtml(step.math)}</div>` : ''}
