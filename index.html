@@ -4013,8 +4013,8 @@ Respond ONLY in this exact JSON format (no markdown, no backticks, no extra text
 
     const responseType = str(parsed.responseType).toLowerCase();
     const isWritingAnswer = responseType === 'essay' || responseType === 'writing';
-    const heroTitle = document.getElementById('ans-hero-title');
-    if (heroTitle) heroTitle.textContent = isWritingAnswer ? 'Your Essay' : 'The Answer';
+    const answerTitleEl = document.getElementById('ans-hero-title');
+    if (answerTitleEl) answerTitleEl.textContent = isWritingAnswer ? 'Your Essay' : 'The Answer';
     const stepsTabLabel = document.querySelector('#ans-tab-steps');
     if (stepsTabLabel) stepsTabLabel.textContent = isWritingAnswer ? 'Outline' : 'Step by step';
     const stepsHeading = document.getElementById('steps-heading');
