@@ -90,7 +90,7 @@
 
   function rowHtml(f) {
     const fav = favs().includes(f.id);
-    return `<button type="button" class="fb-row" onclick="SMF.fbOpen('${jid(f.id)}')"><span class="fb-row-main"><b>${esc(f.n)}</b><span class="fb-x">${esc(f.x)}</span></span><span class="fb-row-meta">${fav ? '<i class="fb-star" aria-label="Favourite">★</i>' : ''}${f.k ? '<i class="fb-calc" title="Calculator available">🧮</i>' : ''}</span></button>`;
+    return `<button type="button" class="fb-row" aria-label="${esc(f.n + ': ' + f.x)}" onclick="SMF.fbOpen('${jid(f.id)}')"><span class="fb-row-main"><b>${esc(f.n)}</b><span class="fb-x">${esc(f.x)}</span></span><span class="fb-row-meta">${fav ? '<i class="fb-star" aria-label="Favourite">★</i>' : ''}${f.k ? '<i class="fb-calc" title="Calculator available">🧮</i>' : ''}</span></button>`;
   }
 
   function renderFB(keepFocus, fromSearch) {
