@@ -129,6 +129,15 @@ describe('answer-experience', () => {
     assert.doesNotMatch(freePath, /callClaude\(/);
   });
 
+  it('updates practice scores immediately and gives formula buttons clear names', () => {
+    const app = read('index.html');
+    const formulas = read('features-formulas.js');
+    assert.ok(app.includes('id="practice-score"'));
+    assert.ok(app.indexOf('scoreDisplay.textContent =') > app.indexOf('practiceSession.questionsAnswered++'));
+    assert.ok(formulas.includes('aria-label='));
+    assert.ok(formulas.includes("f.n + ': ' + f.x"));
+  });
+
   it('organizes answer content into accessible tabs and contextual follow-ups', () => {
     const app = read('index.html');
     assert.match(app, /role="tablist" aria-label="Answer sections"/);
