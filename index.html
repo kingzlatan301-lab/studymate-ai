@@ -4623,7 +4623,7 @@ The distractorRationale array must be the same length as options, with null in t
     el.innerHTML = `
       <div class="sess-bar">
         <span class="pill on">${escapeHtml(practiceSession.subject)} · ${practiceSession.difficulty}</span>
-        <span class="pill">Score ${practiceSession.correctCount}/${practiceSession.questionsAnswered}</span>
+        <span class="pill" id="practice-score">Score ${practiceSession.correctCount}/${practiceSession.questionsAnswered}</span>
       </div>
       <div class="answer-card">
         <div class="final-answer-value" style="font-size:15px; line-height:1.5; margin-bottom:16px;">${escapeHtml(q.question)}</div>
@@ -4658,6 +4658,8 @@ The distractorRationale array must be the same length as options, with null in t
     practiceSession.answered = true;
     practiceSession.questionsAnswered++;
     if (correct) practiceSession.correctCount++;
+    const scoreDisplay = document.getElementById('practice-score');
+    if (scoreDisplay) scoreDisplay.textContent = `Score ${practiceSession.correctCount}/${practiceSession.questionsAnswered}`;
     practiceSession.recentResults.push(correct);
     if (practiceSession.recentResults.length > 4) practiceSession.recentResults.shift();
 
