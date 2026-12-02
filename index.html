@@ -813,6 +813,69 @@
   [data-theme="light"] #answer-section .difficulty-badge.medium { color: #8a5a00; }
   [data-theme="light"] #answer-section .difficulty-badge.hard { color: #b3261e; }
 
+  /* Three short destinations keep the useful answer tools without one long feed. */
+  .ans-tabs {
+    position: sticky; top: calc(var(--topbar-h, 66px) + var(--ans-bar-h, 54px)); z-index: 45;
+    display: flex; gap: 5px; margin: -2px 0 14px; padding: 4px;
+    border: 1px solid var(--border-08); border-radius: 13px;
+    background: var(--sm-bar, var(--navy)); box-shadow: 0 6px 16px rgba(0,0,0,.16);
+  }
+  .ans-tab {
+    flex: 1; min-width: 0; min-height: 42px; padding: 6px 8px; border: 1px solid transparent;
+    border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer;
+    font: 600 12px 'Inter', sans-serif; transition: background .15s, color .15s, border-color .15s;
+  }
+  .ans-tab[aria-selected="true"] { color: var(--white); background: var(--indigo-glow); border-color: var(--indigo); }
+  .ans-tab:focus-visible { outline-offset: 1px; }
+  .ans-panel[hidden] { display: none !important; }
+  .ans-panel { min-width: 0; }
+  .ans-followup {
+    margin: 0 0 18px; padding: 14px; border-radius: var(--radius);
+    background: var(--navy-card); border: 1px solid var(--border-1);
+  }
+  .ans-followup-heading { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+  .ans-followup-orb { flex: none; width: 30px; height: 30px; }
+  .ans-followup-heading h3 { font: 700 14px 'Poppins', sans-serif; margin: 0 0 3px; }
+  .ans-followup-heading p { color: var(--muted); font-size: 12px; line-height: 1.45; margin: 0; }
+  .ans-followup-shortcuts { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .ans-shortcut {
+    min-height: 38px; padding: 7px 11px; border-radius: 20px; border: 1px solid var(--border-12);
+    background: var(--navy-card2); color: var(--white); cursor: pointer; font: 500 11.5px 'Inter', sans-serif;
+  }
+  .ans-shortcut:hover { border-color: var(--indigo); }
+  .ans-followup-label { display: block; margin-bottom: 6px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .ans-followup textarea {
+    display: block; width: 100%; min-height: 68px; max-height: 140px; resize: vertical;
+    padding: 10px 11px; margin: 0; border-radius: 10px; background: var(--navy);
+    border: 1px solid var(--border-1); color: var(--white); font: 13px/1.5 'Inter', sans-serif;
+  }
+  .ans-followup textarea:focus { border-color: var(--indigo); outline: 2px solid var(--indigo-glow); }
+  .ans-followup-send-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+  .ans-followup-status { flex: 1; min-width: 0; color: var(--muted); font-size: 11px; }
+  .ans-followup-status:empty { display: none; }
+  .ans-followup-send {
+    min-height: 42px; padding: 0 14px; border-radius: 10px; border: 0;
+    background: linear-gradient(135deg, var(--sm-fill-a, var(--indigo)), var(--sm-fill-b, var(--mint)));
+    color: var(--sm-on-accent, #fff); cursor: pointer; font: 700 12px 'Poppins', sans-serif;
+  }
+  .ans-followup-send:disabled, .ans-shortcut:disabled { opacity: .55; cursor: wait; }
+  .ans-followup-error { margin-top: 8px; padding: 9px 10px; border-radius: 9px; color: var(--white); background: rgba(255,107,107,.12); border: 1px solid rgba(255,107,107,.32); font-size: 12px; line-height: 1.45; }
+  .ans-followup-turn { margin: 12px 0 0; padding: 10px; border-radius: 10px; background: var(--navy); border: 1px solid var(--border-08); }
+  .ans-followup-question { color: var(--muted); font-size: 11px; line-height: 1.45; margin-bottom: 6px; }
+  .ans-followup-reply { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+  .ans-followup-reply p:last-child { margin-bottom: 0; }
+  .return-answer-btn {
+    width: 100%; min-height: 42px; margin: 0 0 12px; padding: 8px 12px;
+    border: 1px solid var(--border-12); border-radius: 10px; background: var(--navy-card);
+    color: var(--white); cursor: pointer; text-align: left; font: 600 12px 'Inter', sans-serif;
+  }
+  .return-answer-btn[hidden] { display: none !important; }
+  @media (max-width: 360px) {
+    .ans-tab { font-size: 11px; padding-inline: 5px; }
+    .ans-followup { padding: 11px; }
+    .ans-followup-send-row { align-items: stretch; flex-direction: column; }
+  }
+
   .ans-feedback { margin: 0 0 12px; padding: 12px; border: 1px solid var(--border-08); border-radius: 12px; }
   .ans-fb-q { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
   .ans-fb-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1715,79 +1778,101 @@
 
     <!-- Answer Section (shown after AI responds) -->
     <div class="answer-section" id="answer-section">
-
-      <!-- Compact sticky toolbar: back · where this answer lives · save -->
       <div class="ans-bar" id="ans-bar">
         <button type="button" class="ans-back" onclick="resetAsk()" aria-label="Back — ask another question">← <span>Back</span></button>
         <div class="ans-crumb" id="ans-crumb" aria-live="off"></div>
         <button type="button" class="ans-save" id="save-btn" onclick="saveQuestion()" aria-label="Save this question">💾 Save</button>
       </div>
 
-      <!-- The Answer — the hero -->
-      <section class="ans-hero" aria-labelledby="ans-hero-title">
-        <div class="ans-hero-top">
-          <div class="answer-bagley" data-sm-bagley data-size="34" aria-hidden="true"></div>
-          <h2 class="ans-eyebrow" id="ans-hero-title">The Answer</h2>
-          <div class="difficulty-badge" id="difficulty-badge" style="display:none;"></div>
-        </div>
-        <div class="ans-result" id="answer-value">Loading...</div>
-        <button type="button" class="ans-more" id="ans-result-more" hidden aria-expanded="false" onclick="toggleAnsResult()">Show full answer</button>
-        <div class="bagley-remark" id="bagley-remark"></div>
-        <div id="concept-container"></div>
-      </section>
-
-      <!-- Step-by-step -->
-      <section class="ans-section" id="steps-section" aria-labelledby="steps-heading">
-        <h3 class="ans-h" id="steps-heading">Step by step</h3>
-        <ol class="ans-steps" id="steps-container"></ol>
-        <button type="button" class="ans-more" id="steps-more" hidden aria-expanded="false" onclick="toggleAnsSteps()"></button>
-        <div id="tip-container"></div>
-      </section>
-
-      <!-- Bagley's Insight — only when the personalization system returned one -->
-      <section class="ans-insight" id="insight-container" hidden aria-labelledby="insight-heading">
-        <div class="ans-insight-av" data-sm-bagley data-size="40" aria-hidden="true"></div>
-        <div class="ans-insight-body">
-          <h3 class="ans-eyebrow" id="insight-heading">Bagley's Insight</h3>
-          <p class="ans-insight-text" id="insight-text"></p>
-        </div>
-      </section>
-
-      <!-- Your Next Move — the nextStep text when there is one; the button opens the existing Practice flow -->
-      <section class="ans-next" id="next-container" hidden aria-labelledby="next-heading">
-        <h3 class="ans-eyebrow" id="next-heading">Your Next Move</h3>
-        <p class="ans-next-text" id="next-text"></p>
-        <button type="button" class="ans-cta" id="next-cta" onclick="startPracticeFromAnswer()">Try one →</button>
-        <div class="ans-fine" id="next-fine"></div>
-      </section>
-
-      <!-- Key terms (collapsed by default) -->
-      <div id="terms-container"></div>
-
-      <!-- Quick self-check: feeds the Weakness Profile (unchanged logic) -->
-      <div id="confidence-check-container"></div>
-
-      <!-- Watch & Understand — loaded only when scrolled near -->
-      <section class="ans-section ans-videos" id="videos-section" aria-labelledby="videos-heading">
-        <h3 class="ans-h" id="videos-heading">Watch &amp; Understand</h3>
-        <p class="ans-sub">Want to see this explained another way?</p>
-        <div id="videos-container"></div>
-      </section>
-
-      <!-- Keep Learning — only real actions -->
-      <div id="related-container"></div>
-
-      <!-- Feedback — deliberately quiet; stored per account in Supabase (answer_feedback) -->
-      <div class="ans-feedback" id="feedback-container"></div>
-
-      <div class="ans-foot">
-        <button type="button" class="action-btn" onclick="shareAnswer()" aria-label="Share this answer">📤 Share</button>
-        <button type="button" class="ask-another" onclick="resetAsk()">+ Ask Another Question</button>
+      <div class="ans-tabs" id="ans-tabs" role="tablist" aria-label="Answer sections">
+        <button type="button" class="ans-tab" id="ans-tab-answer" role="tab" aria-selected="true" tabindex="0" aria-controls="ans-panel-answer" data-ans-tab="answer" onclick="selectAnswerTab('answer')" onkeydown="handleAnswerTabKeydown(event, 'answer')">Answer</button>
+        <button type="button" class="ans-tab" id="ans-tab-steps" role="tab" aria-selected="false" tabindex="-1" aria-controls="ans-panel-steps" data-ans-tab="steps" onclick="selectAnswerTab('steps')" onkeydown="handleAnswerTabKeydown(event, 'steps')">Step by step</button>
+        <button type="button" class="ans-tab" id="ans-tab-more" role="tab" aria-selected="false" tabindex="-1" aria-controls="ans-panel-more" data-ans-tab="more" onclick="selectAnswerTab('more')" onkeydown="handleAnswerTabKeydown(event, 'more')">More</button>
       </div>
+
+      <section class="ans-panel" id="ans-panel-answer" role="tabpanel" aria-labelledby="ans-tab-answer" tabindex="0">
+        <section class="ans-hero" aria-labelledby="ans-hero-title">
+          <div class="ans-hero-top">
+            <div class="answer-bagley" data-sm-bagley data-size="34" aria-hidden="true"></div>
+            <h2 class="ans-eyebrow" id="ans-hero-title">The Answer</h2>
+            <div class="difficulty-badge" id="difficulty-badge" style="display:none;"></div>
+          </div>
+          <div class="ans-result" id="answer-value">Loading...</div>
+          <button type="button" class="ans-more" id="ans-result-more" hidden aria-expanded="false" onclick="toggleAnsResult()">Show full answer</button>
+          <div class="bagley-remark" id="bagley-remark"></div>
+          <div id="concept-container"></div>
+        </section>
+
+        <section class="ans-followup" aria-labelledby="ans-followup-title">
+          <div class="ans-followup-heading">
+            <div class="ans-followup-orb" data-sm-bagley data-size="30" aria-hidden="true"></div>
+            <div>
+              <h3 id="ans-followup-title">Still not clear?</h3>
+              <p>Ask Bagley to explain this answer another way. You don’t need to repeat your question. On the Free plan, each follow-up uses one daily AI question.</p>
+            </div>
+          </div>
+          <div id="answer-followup-history" class="ans-followup-history" aria-live="polite"></div>
+          <div class="ans-followup-shortcuts">
+            <button type="button" class="ans-shortcut" onclick="askAnswerFollowup('Please explain the previous answer again in simpler words. Use a small example if that helps.')">Explain more simply</button>
+            <button type="button" class="ans-shortcut" onclick="askAnswerFollowup('Please show me a different, simple example that helps explain the same idea.')">Use another example</button>
+          </div>
+          <label class="ans-followup-label" for="answer-followup-input">What part should Bagley explain?</label>
+          <textarea id="answer-followup-input" maxlength="400" placeholder="For example: “I don’t understand why we divide by 2.”"></textarea>
+          <div class="ans-followup-send-row">
+            <span class="ans-followup-status" id="answer-followup-status" role="status" aria-live="polite"></span>
+            <button type="button" class="ans-followup-send" id="answer-followup-send" onclick="askAnswerFollowup()">Ask a follow-up</button>
+          </div>
+          <div class="ans-followup-error" id="answer-followup-error" role="alert" hidden></div>
+        </section>
+      </section>
+
+      <section class="ans-panel" id="ans-panel-steps" role="tabpanel" aria-labelledby="ans-tab-steps" tabindex="0" hidden>
+        <section class="ans-section" id="steps-section" aria-labelledby="steps-heading">
+          <h3 class="ans-h" id="steps-heading">Step by step</h3>
+          <ol class="ans-steps" id="steps-container"></ol>
+          <button type="button" class="ans-more" id="steps-more" hidden aria-expanded="false" onclick="toggleAnsSteps()"></button>
+          <div id="tip-container"></div>
+        </section>
+      </section>
+
+      <section class="ans-panel" id="ans-panel-more" role="tabpanel" aria-labelledby="ans-tab-more" tabindex="0" hidden>
+        <section class="ans-insight" id="insight-container" hidden aria-labelledby="insight-heading">
+          <div class="ans-insight-av" data-sm-bagley data-size="40" aria-hidden="true"></div>
+          <div class="ans-insight-body">
+            <h3 class="ans-eyebrow" id="insight-heading">Bagley’s Insight</h3>
+            <p class="ans-insight-text" id="insight-text"></p>
+          </div>
+        </section>
+
+        <section class="ans-next" id="next-container" hidden aria-labelledby="next-heading">
+          <h3 class="ans-eyebrow" id="next-heading">Your Next Move</h3>
+          <p class="ans-next-text" id="next-text"></p>
+          <button type="button" class="ans-cta" id="next-cta" onclick="startPracticeFromAnswer()">Try one →</button>
+          <div class="ans-fine" id="next-fine"></div>
+        </section>
+
+        <div id="terms-container"></div>
+        <div id="confidence-check-container"></div>
+
+        <section class="ans-section ans-videos" id="videos-section" aria-labelledby="videos-heading">
+          <h3 class="ans-h" id="videos-heading">Watch &amp; Understand</h3>
+          <p class="ans-sub">Want to see this explained another way?</p>
+          <div id="videos-container"></div>
+        </section>
+
+        <div id="related-container"></div>
+        <div class="ans-feedback" id="feedback-container"></div>
+
+        <div class="ans-foot">
+          <button type="button" class="action-btn" onclick="shareAnswer()" aria-label="Share this answer">📤 Share</button>
+          <button type="button" class="ask-another" onclick="resetAsk()">+ Ask Another Question</button>
+        </div>
+      </section>
     </div>
 
     <!-- Input Section -->
     <div id="input-section">
+      <button type="button" id="return-answer-btn" class="return-answer-btn" onclick="showCurrentAnswer()" hidden>← Return to your last answer</button>
       <div class="upload-zone" onclick="document.getElementById('photo-input').click()" id="upload-zone">
         <div id="upload-content">
           <div class="upload-icon">📷</div>
@@ -2333,6 +2418,7 @@
     document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
     document.getElementById('screen-' + name).classList.add('active');
     if (navEl) navEl.classList.add('active');
+    if (name === 'ask') showAskComposer();
 
     if (name === 'history') renderHistory();
     if (name === 'profile') updateProfile();
@@ -3500,7 +3586,8 @@
         body: JSON.stringify(Object.assign({ content, feature },
           extra && extra.bagleyContext ? { bagleyContext: extra.bagleyContext } : {},
           extra && extra.runId ? { runId: extra.runId } : {},
-          extra && extra.classroom ? { classroom: extra.classroom, regenerate: !!extra.regenerate } : {}))
+          extra && extra.classroom ? { classroom: extra.classroom, regenerate: !!extra.regenerate } : {},
+          extra && extra.responseMode === 'followup' ? { responseMode: 'followup' } : {}))
       });
     } catch (err) {
       throw new AiApiError('AI request failed — check your connection.', 'NETWORK_ERROR');
@@ -3769,6 +3856,35 @@ Respond ONLY in this exact JSON format (no markdown, no backticks, no extra text
     return out.join('');
   }
 
+  const ANSWER_TAB_NAMES = ['answer', 'steps', 'more'];
+  function selectAnswerTab(name, focusTab) {
+    const tabs = Array.from(document.querySelectorAll('#ans-tabs [role="tab"]'));
+    const tab = tabs.find(el => el.dataset.ansTab === name);
+    if (!tab || tab.hidden) return;
+    tabs.forEach(el => {
+      const selected = el === tab;
+      el.setAttribute('aria-selected', selected ? 'true' : 'false');
+      el.tabIndex = selected ? 0 : -1;
+    });
+    ANSWER_TAB_NAMES.forEach(key => {
+      const panel = document.getElementById('ans-panel-' + key);
+      if (panel) panel.hidden = key !== name;
+    });
+    if (focusTab) tab.focus();
+  }
+  function handleAnswerTabKeydown(event, name) {
+    const tabs = Array.from(document.querySelectorAll('#ans-tabs [role="tab"]')).filter(el => !el.hidden);
+    const index = tabs.findIndex(el => el.dataset.ansTab === name);
+    let next = null;
+    if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
+    else if (event.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length];
+    else if (event.key === 'Home') next = tabs[0];
+    else if (event.key === 'End') next = tabs[tabs.length - 1];
+    if (!next) return;
+    event.preventDefault();
+    selectAnswerTab(next.dataset.ansTab, true);
+  }
+
   const ANS_RESULT_CLAMP_CHARS = 420;   // longer than this → collapsed behind "Show full answer"
   const ANS_STEPS_COLLAPSE_AFTER = 5;   // more steps than this → first 3 shown, rest behind a toggle
   const ANS_STEPS_PREVIEW = 3;
@@ -3796,6 +3912,83 @@ Respond ONLY in this exact JSON format (no markdown, no backticks, no extra text
     const subject = state.currentAnswer && state.currentAnswer.subject;
     if (!subject || !SUBJECTS[subject]) { showToast('Practice is not available for this subject yet.'); return; }
     startMissionTask('practice', subject, null);
+  }
+
+  // Follow-ups stay attached to the current answer and use the same authenticated
+  // askAI route, provider choice and server-enforced quota, with natural text output.
+  let answerFollowupBusy = false;
+  let answerFollowupConversation = [];
+  async function askAnswerFollowup(quickPrompt) {
+    if (answerFollowupBusy) return;
+    const current = state.currentAnswer;
+    if (!current) { showToast('Ask a question first so Bagley has an answer to explain.'); return; }
+    const input = document.getElementById('answer-followup-input');
+    const followup = String(quickPrompt || (input && input.value) || '').trim().slice(0, 400);
+    if (!followup) { showToast('Tell Bagley what part you want explained.'); return; }
+    if (checkAndBlockIfLimited('askAI', 'questions')) return;
+
+    const send = document.getElementById('answer-followup-send');
+    const shortcuts = document.querySelectorAll('.ans-shortcut');
+    const status = document.getElementById('answer-followup-status');
+    const errorBox = document.getElementById('answer-followup-error');
+    const history = document.getElementById('answer-followup-history');
+    errorBox.hidden = true;
+    errorBox.textContent = '';
+    answerFollowupBusy = true;
+    if (send) send.disabled = true;
+    shortcuts.forEach(button => { button.disabled = true; });
+    if (input) input.disabled = true;
+    status.textContent = 'Bagley is finding a clearer way to explain it…';
+
+    const clean = value => typeof value === 'string' ? value.trim() : '';
+    const steps = Array.isArray(current.steps) ? current.steps.slice(0, 3).map((step, index) => {
+      if (!step || typeof step !== 'object') return '';
+      return 'Earlier point ' + (index + 1) + ': ' + clean(step.title).slice(0, 60) + ' — ' + clean(step.explanation).slice(0, 100);
+    }).filter(Boolean).join('\n') : '';
+    const context = [
+      'Original question: ' + clean(current.question).slice(0, 900),
+      'Previous answer: ' + clean(current.answer).slice(0, 800),
+      'Previous explanation: ' + clean(current.concept).slice(0, 450),
+      steps ? 'Previous working:\n' + steps : ''
+    ].filter(Boolean).join('\n\n');
+    const priorTurns = answerFollowupConversation.slice(-2).map(turn =>
+      'Earlier student follow-up: ' + turn.question.slice(0, 180) + '\nEarlier Bagley reply: ' + turn.answer.slice(0, 450)
+    ).join('\n\n');
+    const prompt = [
+      'You are Bagley, a patient study partner. The student is following up on the answer below. This is a tutoring conversation, not a new question to solve from scratch.',
+      'Explain the confusing idea directly, using simple language and a different explanation from the one already given. If useful, use one small, familiar example. Do not use the fixed answer JSON format. Do not start with numbered “Step 1 / Step 2” instructions unless the student explicitly asks for steps. If the follow-up is unclear, ask one short question to find out which part is confusing. Keep the reply focused and kind.',
+      context,
+      priorTurns ? 'Recent follow-up conversation:\n' + priorTurns : '',
+      'Student follow-up: ' + followup
+    ].join('\n\n');
+    try {
+      const bagleyContext = buildBagleyContext(clean(current.question) + '\nFollow-up: ' + followup, current.subject || state.selectedSubject);
+      const reply = await callAskApi(prompt, 'askAI', { bagleyContext, responseMode: 'followup' });
+      const turn = document.createElement('div');
+      turn.className = 'ans-followup-turn';
+      turn.innerHTML = '<div class="ans-followup-question">You asked: ' + escapeHtml(followup) + '</div><div class="ans-followup-reply">' + fmtRich(reply) + '</div>';
+      history.appendChild(turn);
+      answerFollowupConversation.push({ question: followup, answer: reply });
+      if (answerFollowupConversation.length > 2) answerFollowupConversation.shift();
+      if (input && !quickPrompt) input.value = '';
+      status.textContent = 'Here’s another way to look at it.';
+      try { turn.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (_) {}
+    } catch (err) {
+      const code = err && err.code;
+      if (code === 'FREE_LIMIT_REACHED' || code === 'PREMIUM_REQUIRED' || code === 'AUTH_REQUIRED') return;
+      errorBox.textContent = code === 'NETWORK_ERROR'
+        ? 'Bagley could not connect. Your question is still here, so you can try again.'
+        : code === 'USAGE_CHECK_FAILED'
+          ? 'Your question limit could not be checked. Please try again shortly.'
+          : 'Bagley could not explain it again right now. Please try again shortly.';
+      errorBox.hidden = false;
+      status.textContent = '';
+    } finally {
+      answerFollowupBusy = false;
+      if (send) send.disabled = false;
+      shortcuts.forEach(button => { button.disabled = false; });
+      if (input) input.disabled = false;
+    }
   }
 
   function renderAnswer(parsed) {
@@ -3856,6 +4049,8 @@ Respond ONLY in this exact JSON format (no markdown, no backticks, no extra text
 
     // Steps — numbered, with a progress rail; long solutions fold behind a toggle
     const steps = (Array.isArray(parsed.steps) ? parsed.steps : []).filter(st => st && typeof st === 'object');
+    const stepsTab = document.getElementById('ans-tab-steps');
+    if (stepsTab) stepsTab.hidden = !steps.length && !str(parsed.tip);
     const stepsSection = document.getElementById('steps-section');
     const list = document.getElementById('steps-container');
     const stepsMore = document.getElementById('steps-more');
@@ -3950,6 +4145,19 @@ Respond ONLY in this exact JSON format (no markdown, no backticks, no extra text
     const askHeader = document.getElementById('ask-header');
     if (askHeader) askHeader.style.display = 'none';
     answerSection.classList.add('active');
+    document.getElementById('input-section').style.display = 'none';
+    const returnAnswerBtn = document.getElementById('return-answer-btn');
+    if (returnAnswerBtn) returnAnswerBtn.hidden = true;
+    const followupHistory = document.getElementById('answer-followup-history');
+    if (followupHistory) followupHistory.innerHTML = '';
+    answerFollowupConversation = [];
+    const followupStatus = document.getElementById('answer-followup-status');
+    if (followupStatus) followupStatus.textContent = '';
+    const followupError = document.getElementById('answer-followup-error');
+    if (followupError) { followupError.hidden = true; followupError.textContent = ''; }
+    selectAnswerTab('answer', false);
+    const ansBar = document.getElementById('ans-bar');
+    if (ansBar) document.documentElement.style.setProperty('--ans-bar-h', ansBar.offsetHeight + 'px');
     const saveBtn = document.getElementById('save-btn');
     saveBtn.classList.remove('saved');
     saveBtn.textContent = '💾 Save';
@@ -7534,6 +7742,46 @@ Each distractorRationale array must be the same length as options, with null in 
   }
 
   // ── RESET ASK ──
+  function showAskComposer() {
+    document.getElementById('input-section').style.display = '';
+    const askHeader = document.getElementById('ask-header');
+    if (askHeader) askHeader.style.display = '';
+    const answerSection = document.getElementById('answer-section');
+    const returningFromAnswer = !!(answerSection && answerSection.classList.contains('active'));
+    if (returningFromAnswer) {
+      const questionInput = document.getElementById('question-input');
+      if (questionInput) questionInput.value = '';
+      const preview = document.getElementById('preview-image');
+      if (preview) preview.style.display = 'none';
+      const uploadContent = document.getElementById('upload-content');
+      if (uploadContent) uploadContent.style.display = 'block';
+      const removePhoto = document.getElementById('remove-photo-btn');
+      if (removePhoto) removePhoto.style.display = 'none';
+      const photoInput = document.getElementById('photo-input');
+      if (photoInput) photoInput.value = '';
+      state.photoData = null;
+      hideAskError();
+    }
+    if (answerSection) answerSection.classList.remove('active');
+    const returnBtn = document.getElementById('return-answer-btn');
+    if (returnBtn) returnBtn.hidden = !state.currentAnswer;
+  }
+
+  function showCurrentAnswer() {
+    if (!state.currentAnswer) { showAskComposer(); return; }
+    document.getElementById('input-section').style.display = 'none';
+    const askHeader = document.getElementById('ask-header');
+    if (askHeader) askHeader.style.display = 'none';
+    const answerSection = document.getElementById('answer-section');
+    if (answerSection) answerSection.classList.add('active');
+    const returnBtn = document.getElementById('return-answer-btn');
+    if (returnBtn) returnBtn.hidden = true;
+    selectAnswerTab('answer', false);
+    try { window.scrollTo(0, 0); } catch (_) {}
+    const title = document.getElementById('ans-hero-title');
+    if (title) { title.setAttribute('tabindex', '-1'); try { title.focus({ preventScroll: true }); } catch (_) {} }
+  }
+
   function resetAsk() {
     document.getElementById('input-section').style.display = '';
     const askHeader = document.getElementById('ask-header');
@@ -7545,6 +7793,20 @@ Each distractorRationale array must be the same length as options, with null in 
     document.getElementById('remove-photo-btn').style.display = 'none';
     document.getElementById('photo-input').value = '';
     document.getElementById('confidence-check-container').innerHTML = '';
+    const returnBtn = document.getElementById('return-answer-btn');
+    if (returnBtn) returnBtn.hidden = true;
+    const followupHistory = document.getElementById('answer-followup-history');
+    if (followupHistory) followupHistory.innerHTML = '';
+    answerFollowupConversation = [];
+    const followupInput = document.getElementById('answer-followup-input');
+    if (followupInput) { followupInput.value = ''; followupInput.disabled = false; }
+    const followupStatus = document.getElementById('answer-followup-status');
+    if (followupStatus) followupStatus.textContent = '';
+    const followupError = document.getElementById('answer-followup-error');
+    if (followupError) { followupError.hidden = true; followupError.textContent = ''; }
+    const stepsTab = document.getElementById('ans-tab-steps');
+    if (stepsTab) stepsTab.hidden = false;
+    selectAnswerTab('answer', false);
     if (videoObserver) { videoObserver.disconnect(); videoObserver = null; }
     hideAskError();
     state.photoData = null;
