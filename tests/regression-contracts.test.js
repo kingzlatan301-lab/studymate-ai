@@ -106,6 +106,29 @@ describe('curriculum-security', () => {
   });
 });
 
+describe('answer-experience', () => {
+  it('keeps follow-ups in the askAI auth, provider and quota path while requesting plain text', () => {
+    const api = read('api/ask.js');
+    assert.match(api, /const isFollowup = feature === 'askAI' && body\.responseMode === 'followup'/);
+    assert.match(api, /feature === 'askAI' && !isFollowup && !isValidAskAnswer/);
+    assert.match(api, /json: JSON_REPLY_FEATURES\.has\(feature\) && !isFollowup/);
+    assert.match(api, /isUsableOutput\(isFollowup \? 'askFollowup' : feature/);
+    const freePath = api.slice(api.indexOf('// ── FREE ──'));
+    assert.match(freePath, /askGemini\(freeContent/);
+    assert.doesNotMatch(freePath, /callClaude\(/);
+  });
+
+  it('organizes answer content into accessible tabs and contextual follow-ups', () => {
+    const app = read('index.html');
+    assert.match(app, /role="tablist" aria-label="Answer sections"/);
+    assert.match(app, /id="ans-panel-steps"[^>]+role="tabpanel"[^>]+hidden/);
+    assert.match(app, /async function askAnswerFollowup/);
+    assert.match(app, /Previous answer: /);
+    assert.match(app, /responseMode: 'followup'/);
+    assert.match(app, /Return to your last answer/);
+  });
+});
+
 describe('audit-regressions', () => {
   it('keeps the server safety module present and attached to the AI handler', () => {
     assert.equal(fs.existsSync(path.join(root, 'api/_lib/safety.js')), true);
