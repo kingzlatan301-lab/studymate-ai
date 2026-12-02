@@ -231,6 +231,13 @@ module.exports = async function handler(req, res) {
   const body = req.body || {};
   let content = body.content;
   const feature = typeof body.feature === 'string' && body.feature ? body.feature : 'askAI';
+  if (body.responseMode !== undefined && (feature !== 'askAI' || body.responseMode !== 'followup')) {
+    res.status(400).json({ error: 'Malformed request.' });
+    return;
+  }
+  // Follow-ups keep the same askAI authentication, provider routing and quota.
+  // Only the requested output format changes from structured JSON to plain text.
+  const isFollowup = feature === 'askAI' && body.responseMode === 'followup';
 
   // Optional Bagley personalization (Ask AI only). Never required, never
   // allowed to fail the request: bad/oversized input simply yields no block.
@@ -326,7 +333,10 @@ module.exports = async function handler(req, res) {
     }
 
     let result = await callClaude(personalizedContent);
-    if (result.ok && feature === 'askAI' && !isValidAskAnswer(result.content)) {
+    if (result.ok && isFollowup && !isUsableOutput('askFollowup', result.content)) {
+      console.error('Claude returned an empty askAI follow-up');
+      result = { ok: false, status: 502 };
+    } else if (result.ok && feature === 'askAI' && !isFollowup && !isValidAskAnswer(result.content)) {
       console.error('Claude returned an unparseable askAI answer');
       result = { ok: false, status: 502 };
     } else if (result.ok && PREMIUM_CHECKED_FEATURES.has(feature) && !isUsableOutput(feature, result.content)) {
@@ -402,9 +412,9 @@ module.exports = async function handler(req, res) {
   const freeContent = feature === 'askAI' ? personalizedContent : content;
   let result = await askGemini(freeContent, {
     deadlineAt: handlerStartedAt + GEMINI_DEADLINE_FROM_START_MS,
-    json: JSON_REPLY_FEATURES.has(feature) // the reply is one JSON value → ask Gemini for valid JSON
+    json: JSON_REPLY_FEATURES.has(feature) && !isFollowup // conversational follow-ups do not use the answer JSON schema
   });
-  if (result.ok && !isUsableOutput(feature, result.content)) {
+  if (result.ok && !isUsableOutput(isFollowup ? 'askFollowup' : feature, result.content)) {
     console.error('[gemini] returned an unusable answer for', feature);
     result = { ok: false, reason: 'invalid_output' };
   }
