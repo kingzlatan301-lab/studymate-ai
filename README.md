@@ -9,7 +9,10 @@ StudyMate AI is a mobile-first exam-prep tutor for students worldwide (WAEC, JAM
 ```bash
 npm install
 npm run serve        # http://localhost:5173
-npm test             # all automated tests (mocked backends — NOT live integration tests)
+npm test             # local regression contract checks; no live services contacted
+# Preview deployment smoke checks (public GET requests only):
+$env:STUDYMATE_PREVIEW_URL = 'https://<branch-preview>.vercel.app'
+npm run test:e2e
 ```
 
 Sign-in is required: a verified Supabase identity is what lets the Free/Premium split be enforced on the server (`enforceAuthGate()` in `index.html`). There is no guest mode.
@@ -42,6 +45,10 @@ Set these in **Vercel → Project → Settings → Environment Variables**. Use 
 | `APP_SHARED_SECRET` | Light check that calls come from your build | Optional | Secret-ish | Not a substitute for sign-in. If set, the client must send it. |
 
 **Not environment variables (in code, public by design):** the Supabase project URL and the Supabase **anon/publishable** key (`supabase-client.js`, `api/_lib/plan.js`) and the Paystack **public** key (`app-config.js`, `pk_test_…` today). Never put a `service_role`/`sk_` key in those files.
+
+### Shared rate limiting setup
+
+Upstash for Redis is connected to the Vercel team on the Free plan and linked to the StudyMate project. Vercel provides the shared store settings as `KV_REST_API_URL` and `KV_REST_API_TOKEN` for Preview and Production; the app's rate limiter reads these server-side. Never copy these secret values into source control or chat. Existing deployments need a new build to pick up newly added environment settings. The Production deployment has not been redeployed as part of this testing work.
 
 ## Database migrations
 
@@ -91,6 +98,7 @@ Evidence in this project: you ran schema 09 earlier and ran schema 11 (feedback)
 | `supabase-schema-21-learning-journey.sql` | **Additive.** `learning_events` (append-only log of what was studied, with which teaching method, stage and outcome; no free text) and `learning_preferences` (student-chosen method, pace, answer detail), both RLS own-rows-only and cascading from `auth.users`; plus `objectives` and `prerequisites` columns on `curriculum_topics` (public read of published syllabi, service-role write) and the read-only checker `curriculum_check_prerequisites(uuid)`. Self-checks abort and roll back on any permission mistake. Run on a staging branch first. |
 | `supabase-schema-21-learning-journey.sql` | **Additive, not yet used by the app.** `learning_events` (append-only: topic, tool, learning-cycle stage, teaching method, difficulty, outcome; no free text or content, 2,000/day cap), `learning_preferences` (student-chosen method, pace and answer detail only), and `objectives` / `prerequisites` columns on `curriculum_topics` plus the read-only `curriculum_check_prerequisites(uuid)` to run before publishing. RLS on, own rows only, history cannot be edited or deleted by students, cascade on account deletion, self-check aborts on any wrong permission. **Run on a staging project first: it was structurally tested but not executed against Postgres.** Needs schema 20. |
 | `supabase-schema-22-study-resume.sql` | **Additive.** `study_resume`: one saved "continue where you left off" item per student per tool (Teach Me lesson, Practice, Mock Exam, CBT), so a session can be continued on another device. Exams store an absolute end time (the clock keeps counting while the app is closed). RLS own-rows only, no DELETE (tombstones), stale-write guard trigger, self-check. The app works without it (local resume only). |
+| `supabase-schema-23-restrict-trigger-rpc.sql` | **Applied to Supabase project `xlbnvmkcooueucuayrvy` on 28 Nov 2026.** Revokes direct RPC execution of the trigger-only `handle_new_user()` and `log_profile_country_change()` functions from `PUBLIC`, `anon`, and `authenticated`; both enabled triggers remain installed. No rows or trigger definitions changed. |
 
 **Why 12 matters:** from **30 Oct 2026** Supabase stops auto-exposing new `public` tables to the Data API; tables must be granted explicitly. Existing tables keep their legacy grants, which were broader than needed (RLS was the only guard) and which schemas 03–11 never made explicit. Schema 12 makes access explicit and minimal and behaves the same before and after the cut-over. It is **not** wired to the app by any code change — apply it in Supabase.
 
@@ -213,9 +221,12 @@ commit, or release on failure. The browser only displays usage (`/api/usage`).
 - Tune risk thresholds in `api/_lib/risk.js` (`MEDIUM`, `HIGH`, `COOLDOWN_MS`); every intent stores its
   `risk_score` / `risk_flags` for review.
 
-**Tests.** `npm test` runs everything. The pricing/quota tests run the real handlers against
-`tests/helpers/fake-backend.js`, a JavaScript port of the SQL rules — it is NOT a database, so verify
-schemas/triggers/RLS in Supabase and run one real Paystack test-mode purchase before launch.
+**Tests.** `npm test` runs focused regression contract checks for Bagley context, pricing, quota,
+curriculum access, provider routing and audit regressions. These are static/source-level checks, not
+live Supabase, AI provider or payment tests. `npm run test:e2e` makes public GET requests against the
+branch Preview named by `STUDYMATE_PREVIEW_URL`, checking the HTML shell, manifest/icons and service
+worker. It does not sign in, call AI, touch payment flows, or test rendered mobile layouts. Use only a
+non-production Preview URL for this check.
 
 **XSS hardening.** Every AI-, user- or storage-controlled value that reaches `innerHTML` goes through
 `escapeHtml()` (text/attributes) or `escapeForInlineHandler()` (arguments inside `onclick="…"`).
