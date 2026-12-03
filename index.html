@@ -1297,9 +1297,9 @@
      narrow Android screens, and light-mode colours chosen for contrast (the brand mint/gold are too pale on white). */
   #paywall-modal {
     --pw-accent: var(--mint); --pw-btn-b: var(--mint);
-    --pw-warn: var(--gold); --pw-warn-bg: rgba(255,209,102,0.15); --pw-warn-border: rgba(255,209,102,0.5);
-    --pw-card-bg: linear-gradient(135deg, rgba(var(--indigo-rgb),0.20), rgba(var(--mint-rgb),0.08));
-    --pw-card-border: rgba(var(--indigo-rgb),0.5);
+    --pw-warn: #AFC1D8; --pw-warn-bg: rgba(142,170,205,0.09); --pw-warn-border: rgba(142,170,205,0.20);
+    --pw-card-bg: linear-gradient(145deg, rgba(var(--indigo-rgb),0.12), rgba(var(--mint-rgb),0.045));
+    --pw-card-border: rgba(var(--indigo-rgb),0.30);
     --pw-surface: #172337;   /* OPAQUE on purpose: Presets rewrites --navy-card as a translucent colour (alpha .82-.88), which let the page show through the sheet */
     --pw-backdrop: rgba(5,10,20,0.72);
     --pw-sheet-shadow: 0 -12px 48px rgba(0,0,0,0.55);
@@ -1310,13 +1310,13 @@
   }
   [data-theme="light"] #paywall-modal {
     --pw-accent: #067A66; --pw-btn-b: #4338CA;
-    --pw-warn: #7A4F00; --pw-warn-bg: rgba(176,112,0,0.10); --pw-warn-border: rgba(176,112,0,0.45);
-    --pw-card-bg: linear-gradient(135deg, rgba(var(--indigo-rgb),0.10), rgba(0,178,150,0.06));
-    --pw-card-border: rgba(91,82,240,0.38);
-    --pw-surface: #FFFFFF;
-    --pw-backdrop: rgba(15,23,42,0.50);
-    --pw-sheet-shadow: 0 -10px 40px rgba(15,23,42,0.28);
-    --pw-sheet-border: rgba(15,23,42,0.14);
+    --pw-warn: #52637A; --pw-warn-bg: rgba(76,99,130,0.065); --pw-warn-border: rgba(76,99,130,0.16);
+    --pw-card-bg: linear-gradient(145deg, rgba(91,82,240,0.075), rgba(0,150,130,0.035));
+    --pw-card-border: rgba(91,82,240,0.20);
+    --pw-surface: #F0F2F7;
+    --pw-backdrop: rgba(15,23,42,0.60);
+    --pw-sheet-shadow: 0 -10px 38px rgba(15,23,42,0.20);
+    --pw-sheet-border: rgba(15,23,42,0.12);
   }
   #paywall-modal .paywall-sheet {
     position: relative; display: flex; flex-direction: column; padding: 0; background: var(--pw-surface);
@@ -2126,7 +2126,7 @@
     <button class="paywall-x" type="button" onclick="closePaywall()" aria-label="Close">×</button>
     <div class="modal-handle"></div>
     <div class="pw-body">
-      <div class="pw-eyebrow">⚡ Premium</div>
+      <div class="pw-eyebrow">STUDYMATE · PREMIUM</div>
       <div class="modal-title" id="paywall-title" data-i18n="pay.title">StudyMate Premium</div>
       <div class="modal-sub" data-i18n="pay.sub">Study without daily limits.</div>
       <div class="pricing-card">
@@ -8634,7 +8634,7 @@ Each distractorRationale array must be the same length as options, with null in 
         banner = document.createElement('div');
         banner.id = 'paystack-test-banner';
         banner.className = 'pw-test';
-        banner.textContent = '🧪 TEST MODE — checkout uses Paystack test cards. No real money is charged.';
+        banner.textContent = 'TEST MODE · Paystack test cards only. No real charge.';
         card.insertBefore(banner, card.firstChild);
       }
     } else if (banner) {
