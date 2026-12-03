@@ -77,7 +77,7 @@ const { systemPromptFor } = require('./_lib/safety');
 const { rateLimit, clientIp } = require('./_lib/ratelimit');
 const logger = require('./_lib/log');
 
-const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
+const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5';
 const MAX_TOKENS = 4096; // raised to support batch question generation (CBT Mode requests ~15 MCQs per call); safe to raise since Anthropic bills by tokens actually generated, not this ceiling
 const MAX_TEXT_CHARS = 6000;          // combined text across all blocks
 // Vercel serverless functions reject request bodies over ~4.5 MB BEFORE this code runs, so a larger
