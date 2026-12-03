@@ -40,7 +40,7 @@ function freeLimitMessage(feature) {
   if (!l) return 'This feature requires Premium.';
   const per = l.period === 'daily' ? 'today' : 'this week';
   if (feature === 'askAI') {
-    return "🎓 You've used your ${l.max} free AI questions for today. Come back tomorrow, or upgrade to Premium for much more AI access and all Premium features.";
+    return `🎓 You've used your ${l.max} free AI questions for today. Come back tomorrow, or upgrade to Premium for much more AI access and all Premium features.`;
   }
   return `🎓 You've used your ${l.max} ${l.label}${l.max > 1 ? 's' : ''} ${per}. Come back next ${l.period === 'daily' ? 'day' : 'week'}, or upgrade to Premium for unlimited access.`;
 }
