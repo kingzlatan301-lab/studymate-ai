@@ -30,7 +30,7 @@ const FREE_FEATURE_LIMITS = {
 
 // Cost-control caps that apply EVEN TO PREMIUM (enforced server-side too).
 const PREMIUM_CAPS = {
-  pastPaper: { period: 'weekly', max: 5 }
+  pastPaper: { period: 'weekly', max: 10 }
 };
 
 const RUN_ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
