@@ -16,7 +16,7 @@
  *
  * The app still installs and opens offline from the last cached copy.
  */
-const CACHE_VERSION = 'v59-2026-11-18-resume-exams-cloud';
+const CACHE_VERSION = 'v60-2026-12-03-quota-card-refresh';
 const CACHE = `studymate-${CACHE_VERSION}`;
 const APP_FILES = [
   '/', '/index.html', '/app-config.js', '/i18n.js', '/i18n-features.js', '/supabase-client.js', '/weakness-sync.js', '/learning-journey.js', '/resume-sync.js',
