@@ -7412,7 +7412,7 @@ Each distractorRationale array must be the same length as options, with null in 
   // deliberate split. Everything below (the HIGH/MEDIUM/LOW priority map)
   // is pure client-side arithmetic crossing that frequency data with the
   // student's own WeaknessProfile — zero additional AI cost per view.
-  const PAST_PAPER_WEEKLY_LIMIT = 5; // even for Premium — see api/analyze-paper.js header for why
+  const PAST_PAPER_WEEKLY_LIMIT = 10; // even for Premium — see api/analyze-paper.js header for why
   const PAST_PAPER_ALLOWED_TYPES = 'application/pdf,image/jpeg,image/png,image/webp';
   let pastPaperDraft = { subject: null, files: [] }; // files: [{name, media_type, data}]
 
