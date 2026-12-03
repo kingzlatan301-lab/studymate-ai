@@ -44,7 +44,7 @@ const { systemPromptFor } = require('./_lib/safety');
 const { rateLimit, clientIp } = require('./_lib/ratelimit');
 const logger = require('./_lib/log');
 
-const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5';
+const MODEL = process.env.ANTHROPIC_MODEL || 'claude-sonnet-5';
 const MAX_TOKENS = 2048;
 const MAX_DOCS = 3;
 // Vercel rejects request bodies over ~4.5 MB BEFORE this code runs, so larger limits here were unreachable.
