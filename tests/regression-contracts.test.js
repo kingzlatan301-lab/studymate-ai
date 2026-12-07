@@ -205,3 +205,25 @@ describe('audit-regressions', () => {
     assert.equal(pkg.scripts.test, 'node --test tests/regression-contracts.test.js');
   });
 });
+
+
+describe('nemotron-private-testing', () => {
+  it('keeps Nemotron isolated from the student-facing provider router', () => {
+    const ask = read('api/ask.js');
+    assert.doesNotMatch(ask, /nemotron/i);
+    assert.match(ask, /askGemini\(/);
+    assert.match(ask, /callClaude\(/);
+  });
+
+  it('requires an explicit server flag and private secret before exposing the test endpoint', () => {
+    const endpoint = read('api/nemotron-test.js');
+    const adapter = read('api/_lib/nemotron.js');
+    assert.match(endpoint, /NEMOTRON_TEST_ENABLED !== 'true'/);
+    assert.match(endpoint, /NEMOTRON_TEST_SECRET/);
+    assert.match(endpoint, /timingSafeEqual/);
+    assert.match(endpoint, /systemPromptFor\(\)/);
+    assert.match(adapter, /NVIDIA_API_KEY/);
+    assert.match(adapter, /AbortController/);
+    assert.match(adapter, /MAX_OUTPUT_TOKENS/);
+  });
+});
