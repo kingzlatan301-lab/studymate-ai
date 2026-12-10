@@ -13,7 +13,8 @@
     "test:e2e": "node --test tests/e2e/preview-smoke.e2e.test.js",
     "syllabus:import": "node scripts/import-syllabus.js",
     "syllabus:check": "node scripts/import-syllabus.js --check",
-    "syllabus:publish": "node scripts/publish-syllabus.js"
+    "syllabus:publish": "node scripts/publish-syllabus.js",
+    "test:nemotron": "node --test tests/nemotron-private.test.js"
   },
   "dependencies": {
     "@capacitor/core": "^6.0.0",

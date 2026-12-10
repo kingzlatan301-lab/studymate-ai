@@ -34,6 +34,9 @@
     },
     "api/i18n.js": {
       "maxDuration": 10
+    },
+    "api/nemotron-test.js": {
+      "maxDuration": 45
     }
   },
   "headers": [
